@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامجك الغذائي - Recommended Dietary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --blue: #3b82f6;
+            --orange: #f97316;
+            --green: #10b981;
+            --red: #ef4444;
+            --cream: #FAF7F2;
+            --dark: #1f2937;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .report {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 60px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ===== LOADING ===== */
+        .loading-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--blue);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: #6B7280;
+        }
+
+        /* ===== CLIENT SELECTOR ===== */
+        .selector-screen {
+            padding: 50px 40px;
+        }
+
+        .selector-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-align: center;
+            background: linear-gradient(135deg, #3b82f6, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .selector-subtitle {
+            text-align: center;
+            color: #6B7280;
+            margin-bottom: 30px;
+        }
+
+        .client-list {
+            display: grid;
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .client-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px;
+            background: white;
+            border: 2px solid #E5E7EB;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .client-option:hover {
+            border-color: var(--blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.1);
+        }
+
+        .client-option-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #f97316);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .client-option-info { flex: 1; }
+        .client-option-name { font-weight: 700; font-size: 16px; }
+        .client-option-meta { font-size: 13px; color: #6B7280; margin-top: 2px; }
+
+        .client-option-arrow {
+            color: #9CA3AF;
+            font-size: 20px;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: linear-gradient(135deg, #3b82f6 0%, #f97316 100%);
+            color: white;
+            padding: 50px 40px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+
+        .logo-rd {
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 8px;
+        }
+
+        .logo-rd span:first-child { color: #fff; }
+        .logo-rd span:last-child { color: #FCD34D; }
+
+        .brand-name {
+            font-size: 14px;
+            opacity: 0.9;
+            letter-spacing: 4px;
+            font-weight: 500;
+        }
+
+        .program-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 30px;
+        }
+
+        .client-greeting {
+            font-size: 18px;
+            opacity: 0.95;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* ===== INFO STRIP ===== */
+        .info-strip {
+            background: #FFF7ED;
+            padding: 25px 40px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            border-bottom: 3px solid #FED7AA;
+        }
+
+        .info-cell { text-align: center; }
+
+        .info-cell-label {
+            font-size: 11px;
+            color: #9A3412;
+            font-weight: 600;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-cell-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        /* ===== SECTIONS ===== */
+        .section { padding: 40px; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .section-icon.blue { background: #DBEAFE; }
+        .section-icon.orange { background: #FED7AA; }
+        .section-icon.green { background: #D1FAE5; }
+        .section-icon.purple { background: #E9D5FF; }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        /* ===== MACROS ===== */
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .macro-card {
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .macro-card.calories { background: linear-gradient(135deg, #FFEDD5, #FED7AA); }
+        .macro-card.protein { background: linear-gradient(135deg, #FEE2E2, #FECACA); }
+        .macro-card.fat { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); }
+        .macro-card.carbs { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+
+        .macro-emoji { font-size: 28px; margin-bottom: 8px; }
+        .macro-value { font-size: 28px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+        .macro-card.calories .macro-value { color: #C2410C; }
+        .macro-card.protein .macro-value { color: #B91C1C; }
+        .macro-card.fat .macro-value { color: #047857; }
+        .macro-card.carbs .macro-value { color: #1D4ED8; }
+        .macro-label { font-size: 12px; font-weight: 600; color: #4B5563; margin-top: 4px; }
+
+        /* ===== CLIENT INFO BOX ===== */
+        .client-info-box {
+            background: linear-gradient(135deg, #F3F4F6, #E5E7EB);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .client-info-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 16px;
+        }
+
+        .client-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .client-info-row {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .client-info-label { color: #6B7280; font-size: 13px; }
+        .client-info-value { font-weight: 700; font-size: 14px; }
+
+        /* ===== MEALS ===== */
+        .meal-block {
+            background: white;
+            border: 2px solid #E5E7EB;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meal-block::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .meal-block.breakfast::before { background: #FBBF24; }
+        .meal-block.snack1::before { background: #34D399; }
+        .meal-block.lunch::before { background: #F97316; }
+        .meal-block.snack2::before { background: #A78BFA; }
+        .meal-block.dinner::before { background: #6366F1; }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .meal-title-group { flex: 1; }
+
+        .meal-time-badge {
+            display: inline-block;
+            background: #F3F4F6;
+            color: #4B5563;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .meal-name { font-size: 20px; font-weight: 800; color: #1f2937; }
+        .meal-emoji { font-size: 26px; margin-left: 8px; }
+
+        .meal-calories-badge {
+            background: linear-gradient(135deg, #F97316, #EA580C);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .ingredients-list {
+            background: #F9FAFB;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .ingredients-list-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #6B7280;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ingredient-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #E5E7EB;
+            font-size: 15px;
+        }
+
+        .ingredient-row:last-child { border-bottom: none; }
+        .ingredient-name { color: #374151; font-weight: 500; }
+
+        .ingredient-amount {
+            background: white;
+            color: #1f2937;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            border: 1.5px solid #E5E7EB;
+            white-space: nowrap;
+        }
+
+        .meal-macros-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 12px;
+            background: #FFFBEB;
+            border-radius: 10px;
+            border: 1.5px solid #FDE68A;
+        }
+
+        .mini-macro { text-align: center; font-size: 13px; }
+        .mini-macro-value { font-weight: 800; font-size: 16px; display: block; }
+        .mini-macro-label { color: #6B7280; font-size: 11px; margin-top: 2px; }
+
+        .meal-note {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #EFF6FF;
+            border-right: 3px solid var(--blue);
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1E40AF;
+        }
+
+        /* ===== TIPS ===== */
+        .tips-section {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        .tips-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #78350F;
+            margin-bottom: 18px;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .tip-item {
+            background: white;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #1f2937;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .tip-emoji { font-size: 20px; flex-shrink: 0; }
+
+        /* ===== WATER ===== */
+        .water-section {
+            background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+            border-radius: 18px;
+            padding: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .water-amount { font-size: 48px; font-weight: 900; color: #1E40AF; line-height: 1; }
+        .water-label { font-size: 16px; color: #1E3A8A; font-weight: 600; margin-top: 8px; }
+
+        .water-glasses {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .glass { font-size: 28px; opacity: 0.7; }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            padding: 35px 40px;
+            text-align: center;
+        }
+
+        .footer-logo { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+        .footer-logo span:first-child { color: #60A5FA; }
+        .footer-logo span:last-child { color: #FB923C; }
+        .footer-text { font-size: 13px; opacity: 0.8; margin-top: 6px; }
+
+        .footer-contact {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        /* ===== BUTTONS ===== */
+        .action-buttons {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .floating-btn {
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-print { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-back { background: linear-gradient(135deg, #6B7280, #4B5563); }
+        .btn-whatsapp { background: #25D366; }
+
+        .floating-btn:hover { transform: translateY(-3px); }
+
+        /* ===== ERROR ===== */
+        .error-box {
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .error-icon { font-size: 60px; margin-bottom: 20px; }
+
+        .error-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #DC2626;
+        }
+
+        .error-msg { color: #6B7280; margin-bottom: 25px; }
+
+        .error-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* ===== PRINT ===== */
+        @media print {
+            body { background: white; padding: 0; }
+            .report { box-shadow: none; }
+            .action-buttons { display: none; }
+            .meal-block, .section { page-break-inside: avoid; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .info-strip { grid-template-columns: 1fr 1fr; }
+            .macros-grid { grid-template-columns: 1fr 1fr; }
+            .tips-grid, .client-info-grid { grid-template-columns: 1fr; }
+            .section { padding: 25px 20px; }
+            .hero { padding: 35px 20px; }
+            .program-title { font-size: 22px; }
+            .meal-name { font-size: 17px; }
+            .action-buttons { bottom: 15px; left: 15px; right: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="report" id="reportContainer">
+        <div class="loading-screen">
+            <div class="spinner"></div>
+            <p class="loading-text">جاري تحميل بياناتك من Google Sheets...</p>
+        </div>
+    </div>
+
+    <div class="action-buttons" id="actionButtons" style="display: none;">
+        <button class="floating-btn btn-print" onclick="window.print()">🖨️ طباعة / PDF</button>
+        <a href="?" class="floating-btn btn-back">🔄 اختيار عميل آخر</a>
+    </div>
+
+    <script>
+        // ===== ربط Google Sheets =====
+        const SHEET_ID = '1Bo0WpCEu8CnbzcJywwCBX48mQ-KVG-KjfSYkm5NsqTI';
+        const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+        let allClients = [];
+
+        // ===== حساب الاحتياجات =====
+        function calculateNeeds(client) {
+            const weight = parseFloat(client.weight) || 70;
+            const height = parseFloat(client.height) || 170;
+            const age = parseFloat(client.age) || 25;
+            const gender = client.gender;
+
+            // Mifflin-St Jeor
+            let bmr;
+            if (gender === 'ذكر' || gender === 'رجل') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // مستوى النشاط
+            let activityFactor = 1.375; // افتراضي خفيف
+            const activity = (client.activity || '').toLowerCase();
+            if (activity.includes('غير') || activity.includes('مستقر')) activityFactor = 1.2;
+            else if (activity.includes('خفيف')) activityFactor = 1.375;
+            else if (activity.includes('متوسط')) activityFactor = 1.55;
+            else if (activity.includes('عالي') || activity.includes('شديد')) activityFactor = 1.725;
+
+            let calories = bmr * activityFactor;
+
+            // تعديل حسب الهدف
+            const goals = (client.goals || '').toLowerCase();
+            if (goals.includes('خسارة') || goals.includes('فقدان') || goals.includes('دهون')) calories -= 500;
+            else if (goals.includes('زيادة') || goals.includes('بناء')) calories += 400;
+
+            calories = Math.round(calories);
+
+            const protein = Math.round(weight * 2);
+            const fat = Math.round((calories * 0.25) / 9);
+            const carbs = Math.round((calories - (protein * 4) - (fat * 9)) / 4);
+
+            return { calories, protein, fat, carbs };
+        }
+
+        // ===== تنسيق التاريخ =====
+        function formatDate(dateValue) {
+            if (!dateValue) return '-';
+            try {
+                if (typeof dateValue === 'string' && dateValue.includes('Date(')) {
+                    const match = dateValue.match(/Date\((\d+),(\d+),(\d+)/);
+                    if (match) {
+                        const date = new Date(match[1], match[2], match[3]);
+                        return date.toLocaleDateString('ar-SA', { day: '2-digit', month: 'long', year: 'numeric' });
+                    }
+                }
+                const date = new Date(dateValue);
+                return date.toLocaleDateString('ar-SA', { day: '2-digit', month: 'long', year: 'numeric' });
+            } catch {
+                return String(dateValue);
+            }
+        }
+
+        // ===== تحميل من الشيت =====
+        async function loadSheet() {
+            try {
+                const response = await fetch(SHEET_URL);
+                const text = await response.text();
+                const jsonText = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+                const data = JSON.parse(jsonText);
+
+                allClients = data.table.rows.map((row, i) => {
+                    const cells = row.c;
+                    const get = (idx) => cells[idx]?.v || cells[idx]?.f || '';
+                    return {
+                        id: get(0) || `c_${i}`,
+                        name: get(2),
+                        gender: get(3),
+                        age: get(4),
+                        weight: get(5) || get(21),
+                        height: get(6) || get(22),
+                        activity: get(7),
+                        diseases: get(12),
+                        goals: get(14),
+                        startDate: get(17),
+                        phone: get(18),
+                        email: get(19)
+                    };
+                }).filter(c => c.name);
+
+                // إذا فيه id في الرابط - حمل العميل المحدد
+                const urlParams = new URLSearchParams(window.location.search);
+                const clientId = urlParams.get('id');
+
+                if (clientId) {
+                    const client = allClients.find(c => c.id == clientId || c.phone == clientId);
+                    if (client) {
+                        showReport(client);
+                        return;
+                    }
+                }
+
+                // وإلا اعرض قائمة العملاء للاختيار
+                showSelector();
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        // ===== عرض قائمة الاختيار =====
+        function showSelector() {
+            const html = `
+                <div class="selector-screen">
+                    <h1 class="selector-title">اختر عميل لعرض برنامجه</h1>
+                    <p class="selector-subtitle">${allClients.length} عميل متاح في الشيت</p>
+                    <div class="client-list">
+                        ${allClients.map(c => `
+                            <div class="client-option" onclick="window.location.search='?id=${encodeURIComponent(c.id)}'">
+                                <div class="client-option-avatar">${(c.name || '?').charAt(0)}</div>
+                                <div class="client-option-info">
+                                    <div class="client-option-name">${c.name}</div>
+                                    <div class="client-option-meta">${c.goals || '-'} • ${c.weight || '-'} كجم • ${c.gender || '-'}</div>
+                                </div>
+                                <div class="client-option-arrow">←</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('reportContainer').innerHTML = html;
+        }
+
+        // ===== عرض التقرير =====
+        function showReport(client) {
+            const needs = calculateNeeds(client);
+            const phone = String(client.phone || '').replace(/[^0-9]/g, '');
+            const cleanPhone = phone.startsWith('966') ? phone : '966' + phone;
+
+            const html = `
+                <div class="hero">
+                    <div class="hero-content">
+                        <div class="logo-rd"><span>R</span><span>D</span></div>
+                        <div class="brand-name">RECOMMENDED DIETARY</div>
+                        <div class="program-title">برنامجك الغذائي المخصص</div>
+                        <div class="client-greeting">أهلاً ${client.name} 👋</div>
+                    </div>
+                </div>
+
+                <div class="info-strip">
+                    <div class="info-cell">
+                        <div class="info-cell-label">تاريخ البدء</div>
+                        <div class="info-cell-value">${formatDate(client.startDate)}</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-cell-label">الوزن</div>
+                        <div class="info-cell-value">${client.weight || '-'} كجم</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-cell-label">الطول</div>
+                        <div class="info-cell-value">${client.height || '-'} سم</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-cell-label">العمر</div>
+                        <div class="info-cell-value">${client.age || '-'} سنة</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-icon purple">👤</div>
+                        <div class="section-title">معلوماتك</div>
+                    </div>
+                    <div class="client-info-box">
+                        <div class="client-info-grid">
+                            <div class="client-info-row">
+                                <span class="client-info-label">🎯 الهدف</span>
+                                <span class="client-info-value">${client.goals || '-'}</span>
+                            </div>
+                            <div class="client-info-row">
+                                <span class="client-info-label">🏃 النشاط</span>
+                                <span class="client-info-value">${client.activity || '-'}</span>
+                            </div>
+                            <div class="client-info-row">
+                                <span class="client-info-label">⚧ الجنس</span>
+                                <span class="client-info-value">${client.gender || '-'}</span>
+                            </div>
+                            <div class="client-info-row">
+                                <span class="client-info-label">🏥 الصحة</span>
+                                <span class="client-info-value">${client.diseases || 'سليم'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" style="padding-top: 0;">
+                    <div class="section-header">
+                        <div class="section-icon orange">📊</div>
+                        <div class="section-title">احتياجاتك اليومية</div>
+                    </div>
+                    <div class="macros-grid">
+                        <div class="macro-card calories">
+                            <div class="macro-emoji">🔥</div>
+                            <div class="macro-value">${needs.calories}</div>
+                            <div class="macro-label">سعرة حرارية</div>
+                        </div>
+                        <div class="macro-card protein">
+                            <div class="macro-emoji">💪</div>
+                            <div class="macro-value">${needs.protein}g</div>
+                            <div class="macro-label">بروتين</div>
+                        </div>
+                        <div class="macro-card fat">
+                            <div class="macro-emoji">🥑</div>
+                            <div class="macro-value">${needs.fat}g</div>
+                            <div class="macro-label">دهون</div>
+                        </div>
+                        <div class="macro-card carbs">
+                            <div class="macro-emoji">🌾</div>
+                            <div class="macro-value">${needs.carbs}g</div>
+                            <div class="macro-label">كربوهيدرات</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" style="padding-top: 0;">
+                    <div class="water-section">
+                        <div style="font-size: 36px;">💧</div>
+                        <div class="water-amount">${Math.round(parseFloat(client.weight || 70) * 0.035 * 10) / 10} لتر</div>
+                        <div class="water-label">حصتك اليومية من الماء</div>
+                        <div class="water-glasses">
+                            ${'<span class="glass">🥛</span>'.repeat(Math.round((parseFloat(client.weight || 70) * 0.035) * 4))}
+                        </div>
+                    </div>
+                </div>
+
+                ${getMealsHTML(needs)}
+
+                ${getTipsHTML()}
+
+                <div class="footer">
+                    <div class="footer-logo"><span>R</span><span>D</span></div>
+                    <div class="footer-text">برنامج معد بعناية فريق متخصصي التغذية</div>
+                    <div class="footer-contact">
+                        📞 +966 50 123 4567 &nbsp;|&nbsp; 📧 info@rd-nutrition.com
+                        <div style="margin-top: 8px; opacity: 0.7;">© 2026 Recommended Dietary</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reportContainer').innerHTML = html;
+            
+            // إظهار الأزرار العائمة + إضافة زر واتساب
+            const buttons = document.getElementById('actionButtons');
+            buttons.style.display = 'flex';
+            if (cleanPhone && cleanPhone.length > 5) {
+                const waBtn = document.createElement('a');
+                waBtn.href = `https://wa.me/${cleanPhone}`;
+                waBtn.target = '_blank';
+                waBtn.className = 'floating-btn btn-whatsapp';
+                waBtn.innerHTML = '💬 واتساب';
+                buttons.insertBefore(waBtn, buttons.firstChild);
+            }
+        }
+
+        // ===== الوجبات =====
+        function getMealsHTML(needs) {
+            // توزيع السعرات: إفطار 25%، خفيفة 10%، غداء 30%، خفيفة 12%، عشاء 23%
+            const breakfast = Math.round(needs.calories * 0.25);
+            const snack1 = Math.round(needs.calories * 0.10);
+            const lunch = Math.round(needs.calories * 0.30);
+            const snack2 = Math.round(needs.calories * 0.12);
+            const dinner = Math.round(needs.calories * 0.23);
+
+            return `
+                <div class="section" style="padding-top: 0;">
+                    <div class="section-header">
+                        <div class="section-icon blue">🍽️</div>
+                        <div class="section-title">جدول وجباتك اليومي</div>
+                    </div>
+
+                    <div class="meal-block breakfast">
+                        <div class="meal-header">
+                            <div class="meal-title-group">
+                                <div class="meal-time-badge">⏰ 7:00 - 9:00 صباحاً</div>
+                                <div class="meal-name"><span class="meal-emoji">🌅</span>الإفطار</div>
+                            </div>
+                            <div class="meal-calories-badge">🔥 ${breakfast} سعرة</div>
+                        </div>
+                        <div class="ingredients-list">
+                            <div class="ingredients-list-title">📋 المكونات والمقادير</div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥚 بيض مسلوق</span><span class="ingredient-amount">3 حبات</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🌾 شوفان</span><span class="ingredient-amount">½ كوب (40g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥛 حليب قليل الدسم</span><span class="ingredient-amount">1 كوب (250ml)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍌 موز متوسط</span><span class="ingredient-amount">1 حبة</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍯 عسل طبيعي</span><span class="ingredient-amount">1 ملعقة كبيرة</span></div>
+                        </div>
+                        <div class="meal-note">💡 <strong>نصيحة:</strong> اطبخ الشوفان مع الحليب وأضف العسل والموز فوقه</div>
+                    </div>
+
+                    <div class="meal-block snack1">
+                        <div class="meal-header">
+                            <div class="meal-title-group">
+                                <div class="meal-time-badge">⏰ 10:30 - 11:00 صباحاً</div>
+                                <div class="meal-name"><span class="meal-emoji">☕</span>وجبة خفيفة - صباح</div>
+                            </div>
+                            <div class="meal-calories-badge">🔥 ${snack1} سعرة</div>
+                        </div>
+                        <div class="ingredients-list">
+                            <div class="ingredients-list-title">📋 المكونات والمقادير</div>
+                            <div class="ingredient-row"><span class="ingredient-name">💪 بروتين شيك (واي بروتين)</span><span class="ingredient-amount">1 سكوب (30g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">💧 ماء أو حليب لوز</span><span class="ingredient-amount">300ml</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🌰 لوز نيء</span><span class="ingredient-amount">15 حبة (20g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍎 تفاحة متوسطة</span><span class="ingredient-amount">1 حبة</span></div>
+                        </div>
+                    </div>
+
+                    <div class="meal-block lunch">
+                        <div class="meal-header">
+                            <div class="meal-title-group">
+                                <div class="meal-time-badge">⏰ 1:00 - 2:30 ظهراً</div>
+                                <div class="meal-name"><span class="meal-emoji">🍽️</span>الغداء</div>
+                            </div>
+                            <div class="meal-calories-badge">🔥 ${lunch} سعرة</div>
+                        </div>
+                        <div class="ingredients-list">
+                            <div class="ingredients-list-title">📋 المكونات والمقادير</div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍗 صدر دجاج مشوي</span><span class="ingredient-amount">200g (قطعة كبيرة)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍚 أرز بسمتي مطبوخ</span><span class="ingredient-amount">1 كوب (180g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥗 سلطة خضراء متنوعة</span><span class="ingredient-amount">صحن متوسط</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🫒 زيت زيتون بكر</span><span class="ingredient-amount">1 ملعقة كبيرة</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍋 ليمون طازج</span><span class="ingredient-amount">½ حبة</span></div>
+                        </div>
+                        <div class="meal-note">💡 <strong>نصيحة:</strong> اشوي الدجاج بقليل من الزيت واستخدم البهارات حسب رغبتك</div>
+                    </div>
+
+                    <div class="meal-block snack2">
+                        <div class="meal-header">
+                            <div class="meal-title-group">
+                                <div class="meal-time-badge">⏰ 4:30 - 5:30 عصراً</div>
+                                <div class="meal-name"><span class="meal-emoji">🥤</span>وجبة خفيفة - عصر <span style="font-size: 12px; color: #6B7280; margin-right: 8px;">(قبل التمرين)</span></div>
+                            </div>
+                            <div class="meal-calories-badge">🔥 ${snack2} سعرة</div>
+                        </div>
+                        <div class="ingredients-list">
+                            <div class="ingredients-list-title">📋 المكونات والمقادير</div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍞 توست قمح كامل</span><span class="ingredient-amount">2 شريحة</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥜 زبدة فول سوداني</span><span class="ingredient-amount">2 ملعقة كبيرة (32g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🍌 موز شرائح</span><span class="ingredient-amount">1 حبة متوسطة</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥛 لبن يوناني قليل الدسم</span><span class="ingredient-amount">½ كوب (125g)</span></div>
+                        </div>
+                    </div>
+
+                    <div class="meal-block dinner">
+                        <div class="meal-header">
+                            <div class="meal-title-group">
+                                <div class="meal-time-badge">⏰ 7:30 - 9:00 مساءً</div>
+                                <div class="meal-name"><span class="meal-emoji">🌙</span>العشاء</div>
+                            </div>
+                            <div class="meal-calories-badge">🔥 ${dinner} سعرة</div>
+                        </div>
+                        <div class="ingredients-list">
+                            <div class="ingredients-list-title">📋 المكونات والمقادير</div>
+                            <div class="ingredient-row"><span class="ingredient-name">🐟 سمك سلمون مشوي</span><span class="ingredient-amount">180g (قطعة)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥔 بطاطا مشوية</span><span class="ingredient-amount">1 حبة كبيرة (200g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥦 بروكلي مطهو بالبخار</span><span class="ingredient-amount">1 كوب (150g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🥕 جزر مشوي</span><span class="ingredient-amount">½ كوب (75g)</span></div>
+                            <div class="ingredient-row"><span class="ingredient-name">🫒 زيت زيتون</span><span class="ingredient-amount">1 ملعقة صغيرة</span></div>
+                        </div>
+                        <div class="meal-note">💡 <strong>نصيحة:</strong> تناول العشاء قبل النوم بـ 3 ساعات على الأقل لهضم أفضل</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== النصائح =====
+        function getTipsHTML() {
+            return `
+                <div class="section" style="padding-top: 0;">
+                    <div class="tips-section">
+                        <div class="tips-title">💡 نصائح ذهبية لنجاح برنامجك</div>
+                        <div class="tips-grid">
+                            <div class="tip-item"><span class="tip-emoji">⏰</span><span>التزم بمواعيد الوجبات قدر الإمكان لتنظيم الأيض</span></div>
+                            <div class="tip-item"><span class="tip-emoji">💧</span><span>اشرب كوب ماء قبل كل وجبة لتقليل الشهية</span></div>
+                            <div class="tip-item"><span class="tip-emoji">🍴</span><span>امضغ الطعام جيداً وكل ببطء لتحسين الهضم</span></div>
+                            <div class="tip-item"><span class="tip-emoji">😴</span><span>نم 7-8 ساعات يومياً لأن النوم أساس فقدان الوزن</span></div>
+                            <div class="tip-item"><span class="tip-emoji">🏋️</span><span>مارس التمارين 4-5 أيام أسبوعياً لأفضل نتائج</span></div>
+                            <div class="tip-item"><span class="tip-emoji">📸</span><span>التقط صور أسبوعياً لمراقبة تقدمك بصرياً</span></div>
+                            <div class="tip-item"><span class="tip-emoji">⚖️</span><span>اوزن نفسك مرة واحدة أسبوعياً صباحاً</span></div>
+                            <div class="tip-item"><span class="tip-emoji">🎯</span><span>تذكر أن النتائج تحتاج صبر - 1 كجم/أسبوع هدف ممتاز</span></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== خطأ =====
+        function showError(msg) {
+            document.getElementById('reportContainer').innerHTML = `
+                <div class="error-box">
+                    <div class="error-icon">⚠️</div>
+                    <h2 class="error-title">لم نتمكن من تحميل البيانات</h2>
+                    <p class="error-msg">تأكد من أن الشيت مشارك مع "أي شخص لديه الرابط"</p>
+                    <button class="error-btn" onclick="location.reload()">🔄 إعادة المحاولة</button>
+                </div>
+            `;
+        }
+
+        // تشغيل
+        loadSheet();
+    </script>
+</body>
+</html>
